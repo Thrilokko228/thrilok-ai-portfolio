@@ -461,10 +461,9 @@ export const EDUCATION_PLACEHOLDERS: CredentialItem[] = [
   {
     id: 'edu-1',
     title: 'Bachelor of Technology (B.Tech) — Electronics and Communication Engineering (ECE)',
-    issuer: '[Add Verified College / University Name]',
+    issuer: '',
     date: 'Graduated 2024',
-    credentialId: 'College name not yet supplied in repository — update in src/data/portfolio.ts',
-    isPlaceholder: true,
+    isPlaceholder: false,
   },
 ];
 

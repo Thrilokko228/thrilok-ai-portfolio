@@ -35,7 +35,7 @@ export function CertificationsSection() {
               </div>
               <div>
                 <h3 className="font-display text-lg font-semibold text-ink">Education</h3>
-                <p className="text-xs text-ink-muted font-mono">Editable academic record</p>
+                <p className="text-xs text-ink-muted font-mono">Academic record</p>
               </div>
             </div>
 
@@ -43,22 +43,34 @@ export function CertificationsSection() {
               {EDUCATION_PLACEHOLDERS.map((edu) => (
                 <div
                   key={edu.id}
-                  className="rounded-xl border border-dashed border-slate-700/80 bg-obsidian/60 p-5"
+                  className={`rounded-xl p-5 transition-colors ${
+                    edu.isPlaceholder
+                      ? 'border border-dashed border-slate-700/80 bg-obsidian/60'
+                      : 'border border-slate-800/90 bg-obsidian/70 hover:border-electric/45'
+                  }`}
                 >
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <span className="font-mono text-xs text-ink-muted">{edu.date}</span>
-                    <span className="inline-flex items-center gap-1 rounded border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] text-amber-300">
-                      <PencilLine className="w-3 h-3" />
-                      Placeholder
-                    </span>
-                  </div>
+                  {(edu.date || edu.isPlaceholder) && (
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <span className="font-mono text-xs text-ink-muted">{edu.date}</span>
+                      {edu.isPlaceholder && (
+                        <span className="inline-flex items-center gap-1 rounded border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] text-amber-300">
+                          <PencilLine className="w-3 h-3" />
+                          Placeholder
+                        </span>
+                      )}
+                    </div>
+                  )}
                   <h4 className="font-display text-base font-semibold text-ink">
                     {edu.title}
                   </h4>
-                  <p className="mt-1 text-sm text-ink-secondary">{edu.issuer}</p>
-                  <p className="mt-2 font-mono text-[11px] text-ink-muted">
-                    {edu.credentialId}
-                  </p>
+                  {edu.issuer && (
+                    <p className="mt-1 text-sm text-ink-secondary">{edu.issuer}</p>
+                  )}
+                  {edu.credentialId && (
+                    <p className="mt-2 font-mono text-[11px] text-ink-muted">
+                      {edu.credentialId}
+                    </p>
+                  )}
                 </div>
               ))}
             </div>
@@ -81,7 +93,7 @@ export function CertificationsSection() {
                   Certifications
                 </h3>
                 <p className="text-xs text-ink-muted font-mono">
-                  Editable verified credentials
+                  Verified credentials
                 </p>
               </div>
             </div>
