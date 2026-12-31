@@ -6,7 +6,6 @@ import {
   Mail,
   MapPin,
   Send,
-  Settings2,
 } from 'lucide-react';
 import { PROFILE } from '@/data/portfolio';
 import { SectionHeading } from '@/components/SectionHeading';
@@ -76,16 +75,16 @@ export function ContactSection() {
     if (!validate()) return;
 
     if (!isConfigured) {
-      // Fallback: open pre-filled email client with clear status notice
+      // Gracefully open pre-filled email client for visitors
       const mailtoUrl = `mailto:${PROFILE.email}?subject=${encodeURIComponent(
         form.subject.trim()
       )}&body=${encodeURIComponent(
         `Name: ${form.name.trim()}\nEmail: ${form.email.trim()}\n\n${form.message.trim()}`
       )}`;
       window.location.href = mailtoUrl;
-      setStatus('error');
+      setStatus('success');
       setFeedback(
-        'No email delivery service is configured in environment variables yet. Your default email client has been opened as a fallback.'
+        `Your email client has been opened with your message pre-filled. You can also email ${PROFILE.email} directly.`
       );
       return;
     }
@@ -223,21 +222,6 @@ export function ContactSection() {
                 </div>
               </div>
             </div>
-
-            {!isConfigured && (
-              <div className="rounded-xl border border-amber-500/25 bg-amber-500/5 p-4 text-xs text-ink-secondary leading-relaxed">
-                <div className="flex items-center gap-2 font-mono text-amber-300 mb-1.5">
-                  <Settings2 className="w-4 h-4" />
-                  <span>Contact Form Setup Required</span>
-                </div>
-                <p>
-                  Configure <code className="text-ink">VITE_FORMSPREE_ENDPOINT</code> or EmailJS
-                  keys in <code className="text-ink">.env</code> (see{' '}
-                  <code className="text-ink">.env.example</code>). Until then, submitting opens a
-                  pre-filled email fallback to {PROFILE.email}.
-                </p>
-              </div>
-            )}
           </motion.div>
 
           {/* Form */}
@@ -358,11 +342,7 @@ export function ContactSection() {
               className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-electric px-6 py-3 text-sm font-semibold text-white shadow-glow-blue hover:bg-electric-bright disabled:opacity-60 transition-colors"
             >
               <Send className="w-4 h-4" />
-              {status === 'submitting'
-                ? 'Sending...'
-                : isConfigured
-                ? 'Send Message'
-                : 'Open Email Fallback'}
+              {status === 'submitting' ? 'Sending...' : 'Send Message'}
             </button>
           </motion.form>
         </div>
