@@ -20,7 +20,9 @@ const EMAILJS_SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID as string | u
 const EMAILJS_TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID as string | undefined;
 const EMAILJS_PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY as string | undefined;
 
-const isConfigured = Boolean(
+const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${PROFILE.email}`;
+
+const hasCustomProvider = Boolean(
   FORMSPREE_ENDPOINT || (EMAILJS_SERVICE_ID && EMAILJS_TEMPLATE_ID && EMAILJS_PUBLIC_KEY)
 );
 
@@ -74,21 +76,6 @@ export function ContactSection() {
 
     if (!validate()) return;
 
-    if (!isConfigured) {
-      // Gracefully open pre-filled email client for visitors
-      const mailtoUrl = `mailto:${PROFILE.email}?subject=${encodeURIComponent(
-        form.subject.trim()
-      )}&body=${encodeURIComponent(
-        `Name: ${form.name.trim()}\nEmail: ${form.email.trim()}\n\n${form.message.trim()}`
-      )}`;
-      window.location.href = mailtoUrl;
-      setStatus('success');
-      setFeedback(
-        `Your email client has been opened with your message pre-filled. You can also email ${PROFILE.email} directly.`
-      );
-      return;
-    }
-
     setStatus('submitting');
     try {
       if (FORMSPREE_ENDPOINT) {
@@ -106,7 +93,7 @@ export function ContactSection() {
           }),
         });
         if (!res.ok) throw new Error('Form submission failed');
-      } else {
+      } else if (hasCustomProvider) {
         const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -123,15 +110,38 @@ export function ContactSection() {
           }),
         });
         if (!res.ok) throw new Error('EmailJS delivery failed');
+      } else {
+        const res = await fetch(FORMSUBMIT_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            name: form.name.trim(),
+            email: form.email.trim(),
+            _subject: `Portfolio Inquiry: ${form.subject.trim()}`,
+            subject: form.subject.trim(),
+            message: form.message.trim(),
+            _template: 'table',
+            _captcha: 'false',
+          }),
+        });
+        const data = (await res.json().catch(() => null)) as {
+          success?: string | boolean;
+        } | null;
+        if (!res.ok || data?.success === false || data?.success === 'false') {
+          throw new Error('Email delivery failed');
+        }
       }
 
       setStatus('success');
-      setFeedback('Thank you for reaching out. Your message has been sent successfully.');
+      setFeedback('Message sent successfully! Thank you for reaching out — I will get back to you soon.');
       setForm(initialState);
     } catch {
       setStatus('error');
       setFeedback(
-        `Unable to send your message right now. Please email ${PROFILE.email} directly.`
+        `Unable to send your message right now. Please try again or email ${PROFILE.email} directly.`
       );
     }
   };
