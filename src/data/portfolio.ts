@@ -25,7 +25,7 @@ export const PROFILE = {
   // Set confirmAvailability to true only when you want to display active availability.
   availability: {
     confirmAvailability: false,
-    unconfirmedLabel: 'Status configurable · Open to engineering conversations',
+    unconfirmedLabel: 'Open to engineering conversations',
     confirmedLabel: 'Available for Generative AI & Agentic AI roles',
   },
   resume: {
