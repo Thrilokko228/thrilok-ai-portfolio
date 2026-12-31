@@ -52,6 +52,15 @@ interface PulsePacket {
   color: string;
 }
 
+interface Shockwave {
+  x: number;
+  y: number;
+  r: number;
+  maxR: number;
+  alpha: number;
+  color: string;
+}
+
 export function NeuralCanvas() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [selectedId, setSelectedId] = useState<string>('vectordb');
@@ -70,7 +79,6 @@ export function NeuralCanvas() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let animationId = 0;
     let width = 0;
     let height = 0;
@@ -80,57 +88,77 @@ export function NeuralCanvas() {
     let hoveredCoreId: string | null = null;
     const ambient: AmbientPoint[] = [];
     const pulses: PulsePacket[] = [];
+    const shockwaves: Shockwave[] = [];
     let traceTimer = 0;
     let traceStep = -1;
 
     const getCorePos = (def: CoreNodeDef) => {
-      const floatX = prefersReduced ? 0 : Math.sin(tick * 0.9 + def.nx * 9) * 5;
-      const floatY = prefersReduced ? 0 : Math.cos(tick * 0.8 + def.ny * 11) * 5;
+      // Smooth continuous orbital motion so the whole graph feels alive
+      const orbitX = Math.sin(tick * 1.15 + def.nx * 10) * 11 + Math.cos(tick * 0.65 + def.ny * 7) * 5;
+      const orbitY = Math.cos(tick * 1.05 + def.ny * 12) * 10 + Math.sin(tick * 0.72 + def.nx * 8) * 4;
       return {
-        x: def.nx * width + floatX,
-        y: 52 + def.ny * Math.max(120, height - 122) + floatY,
+        x: Math.max(46, Math.min(width - 46, def.nx * width + orbitX)),
+        y: Math.max(66, Math.min(height - 74, 52 + def.ny * Math.max(120, height - 122) + orbitY)),
       };
     };
 
-    const spawnNeighborsPulses = (nodeId: string) => {
+    const colorForLayer = (layer: 0 | 1 | 2) =>
+      layer === 0 ? '#60A5FA' : layer === 1 ? '#A78BFA' : '#22D3EE';
+
+    const spawnShockwave = (x: number, y: number, color: string) => {
+      shockwaves.push({ x, y, r: 8, maxR: 86, alpha: 0.9, color });
+    };
+
+    const spawnNeighborsPulses = (nodeId: string, burst = false) => {
+      const def = CORE_NODES.find((n) => n.id === nodeId);
+      const color = def ? colorForLayer(def.layer) : '#22D3EE';
       CORE_EDGES.forEach(([a, b]) => {
         if (a === nodeId || b === nodeId) {
           pulses.push({
             fromId: a === nodeId ? a : b,
             toId: a === nodeId ? b : a,
             progress: 0,
-            speed: 0.022 + Math.random() * 0.012,
-            color: nodeId === 'vectordb' ? '#22D3EE' : '#60A5FA',
+            speed: (burst ? 0.032 : 0.02) + Math.random() * 0.012,
+            color,
           });
         }
       });
+    };
+
+    const activateNode = (nodeId: string) => {
+      const def = CORE_NODES.find((n) => n.id === nodeId);
+      if (!def) return;
+      setSelectedId(nodeId);
+      selectedRef.current = nodeId;
+      const pos = getCorePos(def);
+      spawnShockwave(pos.x, pos.y, colorForLayer(def.layer));
+      spawnNeighborsPulses(nodeId, true);
     };
 
     triggerTraceRef.current = () => {
       setTraceActive(true);
       traceStep = 0;
       traceTimer = 0;
+      activateNode(PIPELINE_ORDER[0]);
       pulses.push({
         fromId: PIPELINE_ORDER[0],
         toId: PIPELINE_ORDER[1],
         progress: 0,
-        speed: 0.028,
+        speed: 0.032,
         color: '#22D3EE',
       });
-      setSelectedId(PIPELINE_ORDER[0]);
-      selectedRef.current = PIPELINE_ORDER[0];
     };
 
     const buildAmbient = () => {
       ambient.length = 0;
-      const count = width < 420 ? 14 : 22;
+      const count = width < 420 ? 18 : 28;
       for (let i = 0; i < count; i++) {
         ambient.push({
           x: 24 + Math.random() * Math.max(40, width - 48),
           y: 56 + Math.random() * Math.max(80, height - 120),
-          vx: (Math.random() - 0.5) * 0.22,
-          vy: (Math.random() - 0.5) * 0.22,
-          r: 1.2 + Math.random() * 1.1,
+          vx: (Math.random() - 0.5) * 0.42,
+          vy: (Math.random() - 0.5) * 0.42,
+          r: 1.3 + Math.random() * 1.4,
           phase: Math.random() * Math.PI * 2,
         });
       }
@@ -156,7 +184,7 @@ export function NeuralCanvas() {
 
     const findNearestCore = (px: number, py: number) => {
       let best: string | null = null;
-      let bestDist = 48;
+      let bestDist = 66;
       for (const def of CORE_NODES) {
         const pos = getCorePos(def);
         const d = Math.hypot(px - pos.x, py - pos.y);
@@ -168,129 +196,133 @@ export function NeuralCanvas() {
       return best;
     };
 
-    const onMove = (e: PointerEvent) => {
+    const handlePoint = (clientX: number, clientY: number, isClickOrTap: boolean) => {
       const rect = canvas.getBoundingClientRect();
-      pointer.x = e.clientX - rect.left;
-      pointer.y = e.clientY - rect.top;
+      const px = clientX - rect.left;
+      const py = clientY - rect.top;
+      pointer.x = px;
+      pointer.y = py;
       pointer.active = true;
-      const hit = findNearestCore(pointer.x, pointer.y);
-      if (hit && hit !== hoveredCoreId) {
-        hoveredCoreId = hit;
-        setSelectedId(hit);
-        selectedRef.current = hit;
-        spawnNeighborsPulses(hit);
+
+      const hit = findNearestCore(px, py);
+      if (hit) {
         canvas.style.cursor = 'pointer';
-      } else if (!hit) {
+        if (isClickOrTap || hit !== hoveredCoreId) {
+          hoveredCoreId = hit;
+          activateNode(hit);
+        }
+      } else {
         hoveredCoreId = null;
         canvas.style.cursor = 'crosshair';
+        if (isClickOrTap) {
+          spawnShockwave(px, py, '#22D3EE');
+          triggerTraceRef.current();
+        }
       }
     };
 
-    const onClick = (e: PointerEvent) => {
-      const rect = canvas.getBoundingClientRect();
-      const hit = findNearestCore(e.clientX - rect.left, e.clientY - rect.top);
-      if (hit) {
-        setSelectedId(hit);
-        selectedRef.current = hit;
-        spawnNeighborsPulses(hit);
-      } else {
-        triggerTraceRef.current();
-      }
+    const onMove = (e: PointerEvent) => handlePoint(e.clientX, e.clientY, false);
+    const onDown = (e: PointerEvent) => handlePoint(e.clientX, e.clientY, true);
+    const onTouchStart = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (t) handlePoint(t.clientX, t.clientY, true);
     };
-
+    const onTouchMove = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (t) handlePoint(t.clientX, t.clientY, false);
+    };
     const onLeave = () => {
       pointer.active = false;
       hoveredCoreId = null;
     };
 
     canvas.addEventListener('pointermove', onMove);
-    canvas.addEventListener('click', onClick);
+    canvas.addEventListener('pointerdown', onDown);
+    canvas.addEventListener('touchstart', onTouchStart, { passive: true });
+    canvas.addEventListener('touchmove', onTouchMove, { passive: true });
     canvas.addEventListener('pointerleave', onLeave);
+
+    // Kick off continuous ambient pulses immediately
+    spawnNeighborsPulses('vectordb', false);
 
     const drawPill = (x: number, y: number, label: string, active: boolean, layer: 0 | 1 | 2) => {
       ctx.font = active
-        ? '600 11px "JetBrains Mono", monospace'
+        ? '600 11.5px "JetBrains Mono", monospace'
         : '500 10.5px "JetBrains Mono", monospace';
-      const padX = 11;
-      const h = active ? 26 : 24;
-      const w = ctx.measureText(label).width + padX * 2;
+      const padX = 12;
+      const h = active ? 29 : 25;
+      const w = ctx.measureText(label).width + padX * 2 + 6;
       const rx = x - w / 2;
       const ry = y - h / 2;
 
-      const strokeBase =
-        layer === 0
-          ? 'rgba(96, 165, 250, 0.55)'
-          : layer === 1
-          ? 'rgba(167, 139, 250, 0.55)'
-          : 'rgba(34, 211, 238, 0.55)';
-      const strokeActive =
-        layer === 0 ? '#60A5FA' : layer === 1 ? '#A78BFA' : '#22D3EE';
+      const accent = colorForLayer(layer);
+      const pulse = 0.72 + Math.sin(tick * 4 + (layer * 1.3)) * 0.28;
 
-      // Soft outer halo when active
-      if (active) {
-        ctx.save();
-        ctx.shadowColor = strokeActive;
-        ctx.shadowBlur = 18;
-        ctx.beginPath();
-        ctx.roundRect(rx, ry, w, h, 8);
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
-        ctx.fill();
-        ctx.restore();
-      } else {
-        ctx.beginPath();
-        ctx.roundRect(rx, ry, w, h, 8);
-        ctx.fillStyle = 'rgba(10, 15, 28, 0.86)';
-        ctx.fill();
-      }
+      // Continuous subtle ambient glow behind every pill, bright neon glow when active
+      ctx.save();
+      ctx.shadowColor = accent;
+      ctx.shadowBlur = active ? 28 + pulse * 10 : 10 * pulse;
+      ctx.beginPath();
+      ctx.roundRect(rx, ry, w, h, 9);
+      ctx.fillStyle = active ? 'rgba(15, 23, 42, 0.96)' : 'rgba(10, 16, 32, 0.88)';
+      ctx.fill();
+      ctx.restore();
 
       ctx.beginPath();
-      ctx.roundRect(rx, ry, w, h, 8);
-      ctx.strokeStyle = active ? strokeActive : strokeBase;
-      ctx.lineWidth = active ? 1.6 : 1;
+      ctx.roundRect(rx, ry, w, h, 9);
+      ctx.strokeStyle = active ? accent : `${accent}88`;
+      ctx.lineWidth = active ? 2 : 1.15;
       ctx.stroke();
 
-      // Status dot
+      // Inner halo ring on active status dot
       ctx.beginPath();
-      ctx.arc(rx + 8.5, y, active ? 2.5 : 2, 0, Math.PI * 2);
-      ctx.fillStyle = strokeActive;
+      ctx.arc(rx + 10, y, active ? 4.5 * pulse + 1 : 2.8, 0, Math.PI * 2);
+      ctx.fillStyle = active ? `${accent}44` : `${accent}22`;
       ctx.fill();
 
-      ctx.fillStyle = active ? '#F8FAFC' : '#CBD5E1';
+      ctx.beginPath();
+      ctx.arc(rx + 10, y, active ? 2.6 : 2, 0, Math.PI * 2);
+      ctx.fillStyle = accent;
+      ctx.fill();
+
+      ctx.fillStyle = active ? '#FFFFFF' : '#E2E8F0';
       ctx.textBaseline = 'middle';
-      ctx.fillText(label, rx + 15, y + 0.5);
+      ctx.fillText(label, rx + 18, y + 0.5);
     };
 
     const draw = () => {
-      tick += 0.015;
+      tick += 0.018;
       ctx.clearRect(0, 0, width, height);
 
-      // Concentric subtle radar rings
+      // Rotating dashed radar rings
       const cx = width * 0.5;
-      const cy = height * 0.5;
-      const maxR = Math.min(width, height) * 0.43;
+      const cy = height * 0.48;
+      const maxR = Math.min(width, height) * 0.42;
       [0.44, 0.74, 1.0].forEach((scale, idx) => {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(tick * (idx % 2 === 0 ? 0.14 : -0.1));
         ctx.beginPath();
-        ctx.arc(cx, cy, maxR * scale, 0, Math.PI * 2);
+        ctx.arc(0, 0, maxR * scale, 0, Math.PI * 2);
         ctx.strokeStyle =
-          idx === 1 ? 'rgba(139, 92, 246, 0.12)' : 'rgba(59, 130, 246, 0.09)';
+          idx === 1 ? 'rgba(139, 92, 246, 0.16)' : 'rgba(59, 130, 246, 0.12)';
         ctx.lineWidth = 1;
-        ctx.setLineDash(idx === 2 ? [4, 9] : []);
+        ctx.setLineDash(idx === 2 ? [5, 10] : [2, 12]);
         ctx.stroke();
+        ctx.restore();
       });
-      ctx.setLineDash([]);
 
-      // Ambient drifting particles
+      // Ambient drifting particles + soft nearby links
       for (const p of ambient) {
-        if (!prefersReduced) {
-          p.x += p.vx;
-          p.y += p.vy;
-          if (p.x < 18 || p.x > width - 18) p.vx *= -1;
-          if (p.y < 52 || p.y > height - 66) p.vy *= -1;
-        }
-        const a = 0.25 + Math.sin(tick * 2 + p.phase) * 0.12;
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 16 || p.x > width - 16) p.vx *= -1;
+        if (p.y < 52 || p.y > height - 64) p.vy *= -1;
+
+        const a = 0.35 + Math.sin(tick * 2.4 + p.phase) * 0.2;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(148, 163, 184, ${a})`;
+        ctx.fillStyle = `rgba(96, 165, 250, ${a})`;
         ctx.fill();
       }
 
@@ -304,20 +336,18 @@ export function NeuralCanvas() {
       const activeId = selectedRef.current;
 
       // Advance automated query trace if running
-      if (traceStep >= 0 && !prefersReduced) {
+      if (traceStep >= 0) {
         traceTimer += 1;
-        if (traceTimer > 34) {
+        if (traceTimer > 28) {
           traceTimer = 0;
           traceStep += 1;
           if (traceStep < PIPELINE_ORDER.length - 1) {
             const fromId = PIPELINE_ORDER[traceStep];
             const toId = PIPELINE_ORDER[traceStep + 1];
-            setSelectedId(fromId);
-            selectedRef.current = fromId;
-            pulses.push({ fromId, toId, progress: 0, speed: 0.032, color: '#22D3EE' });
+            activateNode(fromId);
+            pulses.push({ fromId, toId, progress: 0, speed: 0.036, color: '#22D3EE' });
           } else if (traceStep === PIPELINE_ORDER.length - 1) {
-            setSelectedId(PIPELINE_ORDER[traceStep]);
-            selectedRef.current = PIPELINE_ORDER[traceStep];
+            activateNode(PIPELINE_ORDER[traceStep]);
           } else {
             traceStep = -1;
             setTraceActive(false);
@@ -325,9 +355,35 @@ export function NeuralCanvas() {
         }
       }
 
-      // Subtle periodic heartbeat pulse on active node
-      if (!prefersReduced && Math.floor(tick * 60) % 110 === 0) {
-        spawnNeighborsPulses(activeId);
+      // Live continuous signal stream so edges always feel alive
+      if (pulses.length < 7 && Math.random() < 0.065) {
+        const edge = CORE_EDGES[Math.floor(Math.random() * CORE_EDGES.length)];
+        const flip = Math.random() > 0.5;
+        pulses.push({
+          fromId: flip ? edge[0] : edge[1],
+          toId: flip ? edge[1] : edge[0],
+          progress: 0,
+          speed: 0.016 + Math.random() * 0.014,
+          color: Math.random() > 0.45 ? '#22D3EE' : '#A78BFA',
+        });
+      }
+
+      // Draw expanding glow shockwaves on hover/click/touch
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
+        sw.r += 2.6;
+        sw.alpha *= 0.94;
+        if (sw.r >= sw.maxR || sw.alpha < 0.03) {
+          shockwaves.splice(i, 1);
+          continue;
+        }
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+        ctx.strokeStyle = sw.color;
+        ctx.globalAlpha = sw.alpha;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
       }
 
       // Draw core connections
@@ -339,35 +395,46 @@ export function NeuralCanvas() {
 
         const grad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
         if (highlighted) {
-          grad.addColorStop(0, 'rgba(34, 211, 238, 0.8)');
-          grad.addColorStop(1, 'rgba(139, 92, 246, 0.72)');
+          grad.addColorStop(0, 'rgba(34, 211, 238, 0.95)');
+          grad.addColorStop(0.5, 'rgba(96, 165, 250, 0.9)');
+          grad.addColorStop(1, 'rgba(167, 139, 250, 0.92)');
         } else {
-          grad.addColorStop(0, 'rgba(59, 130, 246, 0.22)');
-          grad.addColorStop(1, 'rgba(139, 92, 246, 0.18)');
+          grad.addColorStop(0, 'rgba(59, 130, 246, 0.28)');
+          grad.addColorStop(1, 'rgba(139, 92, 246, 0.24)');
         }
 
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
         ctx.strokeStyle = grad;
-        ctx.lineWidth = highlighted ? 1.8 : 1;
+        ctx.lineWidth = highlighted ? 2.2 : 1.05;
         ctx.stroke();
       }
 
-      // Cursor tether line to nearest node
-      if (pointer.active && hoveredCoreId) {
-        const target = posMap.get(hoveredCoreId);
-        if (target) {
-          ctx.beginPath();
-          ctx.moveTo(pointer.x, pointer.y);
-          ctx.lineTo(target.x, target.y);
-          ctx.strokeStyle = 'rgba(34, 211, 238, 0.35)';
-          ctx.lineWidth = 1;
-          ctx.stroke();
+      // Live glowing cursor spotlight & tether lines to nearby nodes
+      if (pointer.active) {
+        const pGrad = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, 90);
+        pGrad.addColorStop(0, 'rgba(34, 211, 238, 0.22)');
+        pGrad.addColorStop(1, 'transparent');
+        ctx.beginPath();
+        ctx.arc(pointer.x, pointer.y, 90, 0, Math.PI * 2);
+        ctx.fillStyle = pGrad;
+        ctx.fill();
+
+        for (const entry of posMap.values()) {
+          const dist = Math.hypot(pointer.x - entry.x, pointer.y - entry.y);
+          if (dist < 150) {
+            ctx.beginPath();
+            ctx.moveTo(pointer.x, pointer.y);
+            ctx.lineTo(entry.x, entry.y);
+            ctx.strokeStyle = `rgba(34, 211, 238, ${(1 - dist / 150) * 0.55})`;
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+          }
         }
       }
 
-      // Draw & advance signal pulse packets
+      // Draw glowing traveling signal packets
       for (let i = pulses.length - 1; i >= 0; i--) {
         const pk = pulses[i];
         pk.progress += pk.speed;
@@ -384,27 +451,29 @@ export function NeuralCanvas() {
         const x = a.x + (b.x - a.x) * pk.progress;
         const y = a.y + (b.y - a.y) * pk.progress;
 
+        ctx.save();
+        ctx.shadowColor = pk.color;
+        ctx.shadowBlur = 14;
         ctx.beginPath();
-        ctx.arc(x, y, 5.5, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(34, 211, 238, 0.25)';
+        ctx.arc(x, y, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFFFFF';
         ctx.fill();
+        ctx.restore();
 
         ctx.beginPath();
-        ctx.arc(x, y, 2.4, 0, Math.PI * 2);
-        ctx.fillStyle = pk.color;
+        ctx.arc(x, y, 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = `${pk.color}44`;
         ctx.fill();
       }
 
-      // Draw interactive pill nodes on top
+      // Draw interactive glowing pill nodes on top
       for (const def of CORE_NODES) {
         const entry = posMap.get(def.id);
         if (!entry) continue;
         drawPill(entry.x, entry.y, def.label, def.id === activeId, def.layer);
       }
 
-      if (!prefersReduced) {
-        animationId = requestAnimationFrame(draw);
-      }
+      animationId = requestAnimationFrame(draw);
     };
 
     draw();
@@ -413,7 +482,9 @@ export function NeuralCanvas() {
       cancelAnimationFrame(animationId);
       window.removeEventListener('resize', resize);
       canvas.removeEventListener('pointermove', onMove);
-      canvas.removeEventListener('click', onClick);
+      canvas.removeEventListener('pointerdown', onDown);
+      canvas.removeEventListener('touchstart', onTouchStart);
+      canvas.removeEventListener('touchmove', onTouchMove);
       canvas.removeEventListener('pointerleave', onLeave);
     };
   }, []);
