@@ -77,8 +77,9 @@ export interface CredentialItem {
   id: string;
   title: string;
   issuer: string;
-  date: string;
-  credentialId: string;
+  date?: string;
+  credentialId?: string;
+  credentialUrl?: string;
   isPlaceholder: boolean;
 }
 

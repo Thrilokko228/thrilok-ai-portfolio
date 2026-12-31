@@ -17,7 +17,7 @@ export function CertificationsSection() {
           index="06"
           eyebrow="Credentials"
           title="Education & Certifications"
-          description="No unverified colleges, degrees, certification names, dates, or credential IDs are fabricated. Update the editable entries in src/data/portfolio.ts with your exact credentials."
+          description="Academic background and verified AI certifications across IBM, AWS Skill Builder, and OpenAI Academy."
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -90,22 +90,34 @@ export function CertificationsSection() {
               {CERTIFICATION_PLACEHOLDERS.map((cert) => (
                 <div
                   key={cert.id}
-                  className="rounded-xl border border-dashed border-slate-700/80 bg-obsidian/60 p-5"
+                  className={`rounded-xl p-5 transition-colors ${
+                    cert.isPlaceholder
+                      ? 'border border-dashed border-slate-700/80 bg-obsidian/60'
+                      : 'border border-slate-800/90 bg-obsidian/70 hover:border-violet/45'
+                  }`}
                 >
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <span className="font-mono text-xs text-ink-muted">{cert.date}</span>
-                    <span className="inline-flex items-center gap-1 rounded border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] text-amber-300">
-                      <PencilLine className="w-3 h-3" />
-                      Placeholder
-                    </span>
-                  </div>
+                  {(cert.date || cert.isPlaceholder) && (
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <span className="font-mono text-xs text-ink-muted">
+                        {cert.date ?? ''}
+                      </span>
+                      {cert.isPlaceholder && (
+                        <span className="inline-flex items-center gap-1 rounded border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] text-amber-300">
+                          <PencilLine className="w-3 h-3" />
+                          Placeholder
+                        </span>
+                      )}
+                    </div>
+                  )}
                   <h4 className="font-display text-base font-semibold text-ink">
                     {cert.title}
                   </h4>
-                  <p className="mt-1 text-sm text-ink-secondary">{cert.issuer}</p>
-                  <p className="mt-2 font-mono text-[11px] text-ink-muted">
-                    {cert.credentialId}
-                  </p>
+                  <p className="mt-1 text-sm text-violet-bright">{cert.issuer}</p>
+                  {cert.credentialId && (
+                    <p className="mt-2 font-mono text-[11px] text-ink-muted">
+                      {cert.credentialId}
+                    </p>
+                  )}
                 </div>
               ))}
             </div>
