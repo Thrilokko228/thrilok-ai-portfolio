@@ -4,6 +4,7 @@ import { Footer } from '@/components/Footer';
 import { BackToTop } from '@/components/BackToTop';
 import { PageLoader } from '@/components/PageLoader';
 import { ResumeModal } from '@/components/ResumeModal';
+import { AmbientBackdrop } from '@/components/AmbientBackdrop';
 import { HeroSection } from '@/sections/HeroSection';
 import { AboutSection } from '@/sections/AboutSection';
 import { ExperienceSection } from '@/sections/ExperienceSection';
@@ -26,7 +27,8 @@ export function HomePage() {
   };
 
   return (
-    <div className="min-h-screen bg-obsidian text-ink">
+    <div className="relative min-h-screen bg-[#04060c] text-ink">
+      <AmbientBackdrop />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[110] focus:rounded-lg focus:bg-electric focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"

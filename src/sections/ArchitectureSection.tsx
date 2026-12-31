@@ -37,7 +37,7 @@ export function ArchitectureSection() {
   return (
     <section
       id="architecture"
-      className="relative py-24 lg:py-32 bg-midnight/60 border-t border-slate-900"
+      className="section-divider relative py-24 lg:py-32 bg-midnight/35"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading

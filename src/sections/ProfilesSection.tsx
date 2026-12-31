@@ -63,7 +63,7 @@ export function ProfilesSection() {
   return (
     <section
       id="profiles"
-      className="relative py-24 lg:py-32 bg-midnight/60 border-t border-slate-900"
+      className="section-divider relative py-24 lg:py-32 bg-midnight/35"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
@@ -86,7 +86,7 @@ export function ProfilesSection() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.45, delay: idx * 0.08 }}
-                className="group flex flex-col rounded-2xl border border-slate-800/90 bg-surface/60 p-6 transition-all duration-300 hover:border-electric/50 hover:shadow-glow-blue"
+                className="group flex flex-col rounded-2xl glass-panel p-6 transition-all duration-300 hover:-translate-y-1 hover:border-electric/50 hover:shadow-glow-blue"
               >
                 <div className="flex items-center justify-between mb-4">
                   <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-700/70 bg-obsidian text-ink group-hover:text-electric-bright group-hover:border-electric/50 transition-colors">

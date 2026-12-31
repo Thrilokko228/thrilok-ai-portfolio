@@ -12,7 +12,7 @@ const focusIcons = [Sparkles, Workflow, Shield, Layers];
 
 export function AboutSection({ onResumeClick }: AboutSectionProps) {
   return (
-    <section id="about" className="relative py-24 lg:py-32 bg-midnight/60 border-t border-slate-900">
+    <section id="about" className="section-divider relative py-24 lg:py-32 bg-midnight/35">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
           index="01"
@@ -22,15 +22,19 @@ export function AboutSection({ onResumeClick }: AboutSectionProps) {
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          {/* Portrait Card */}
+          {/* Portrait Card with subtle aura frame */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.25 }}
             transition={{ duration: 0.55 }}
-            className="lg:col-span-4"
+            className="lg:col-span-4 relative group"
           >
-            <div className="relative rounded-2xl border border-slate-800/90 bg-surface/60 p-3 shadow-glass overflow-hidden">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-1 rounded-3xl bg-gradient-to-br from-electric/30 via-violet/20 to-cyan/25 opacity-55 blur-xl transition-opacity duration-500 group-hover:opacity-90"
+            />
+            <div className="relative rounded-2xl glass-panel p-3 overflow-hidden">
               <div className="aspect-[4/5] w-full overflow-hidden rounded-xl bg-obsidian">
                 <img
                   src={profileImage}

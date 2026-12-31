@@ -10,7 +10,7 @@ export function CertificationsSection() {
   return (
     <section
       id="certifications"
-      className="relative py-24 lg:py-32 border-t border-slate-900"
+      className="section-divider relative py-24 lg:py-32"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading

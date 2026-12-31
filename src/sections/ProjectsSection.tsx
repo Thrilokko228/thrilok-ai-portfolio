@@ -5,6 +5,7 @@ import { PROJECTS } from '@/data/portfolio';
 import { ProjectCaseStudy } from '@/types/portfolio';
 import { SectionHeading } from '@/components/SectionHeading';
 import { ProjectCaseStudyModal } from '@/components/ProjectCaseStudyModal';
+import { SpotlightCard } from '@/components/SpotlightCard';
 
 const diagramIcons = {
   rag: Layers,
@@ -16,7 +17,7 @@ export function ProjectsSection() {
   const [activeProject, setActiveProject] = useState<ProjectCaseStudy | null>(null);
 
   return (
-    <section id="projects" className="relative py-24 lg:py-32 border-t border-slate-900">
+    <section id="projects" className="section-divider relative py-24 lg:py-32">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
           index="04"
@@ -35,8 +36,19 @@ export function ProjectsSection() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.5, delay: idx * 0.08 }}
-                className="group flex flex-col rounded-2xl border border-slate-800/90 bg-surface/60 p-6 transition-all duration-300 hover:border-electric/50 hover:shadow-glow-blue"
+                className="flex"
               >
+                <SpotlightCard
+                  glowColor={
+                    idx === 1
+                      ? 'rgba(139, 92, 246, 0.16)'
+                      : idx === 2
+                      ? 'rgba(34, 211, 238, 0.15)'
+                      : 'rgba(59, 130, 246, 0.16)'
+                  }
+                  className="group flex flex-col w-full rounded-2xl glass-panel p-6 transition-all duration-300 hover:-translate-y-1.5 hover:border-electric/55 hover:shadow-glow-blue"
+                >
+                  <div className="flex flex-col h-full">
                 {/* Top row */}
                 <div className="flex items-center justify-between gap-3 mb-5">
                   <span className="font-mono text-xs text-violet-bright tracking-[0.18em]">
@@ -101,14 +113,16 @@ export function ProjectsSection() {
                 </div>
 
                 {/* Case Study button */}
-                <button
-                  type="button"
-                  onClick={() => setActiveProject(project)}
-                  className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-electric/40 bg-electric/10 px-4 py-2.5 text-sm font-medium text-ink hover:bg-electric/25 hover:border-electric transition-colors"
-                >
-                  Open Case Study &amp; Diagram
-                  <ArrowUpRight className="w-4 h-4 text-electric-bright" />
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveProject(project)}
+                    className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-electric/40 bg-electric/10 px-4 py-2.5 text-sm font-medium text-ink hover:bg-electric/25 hover:border-electric transition-colors"
+                  >
+                    Open Case Study &amp; Diagram
+                    <ArrowUpRight className="w-4 h-4 text-electric-bright transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </button>
+                  </div>
+                </SpotlightCard>
               </motion.article>
             );
           })}

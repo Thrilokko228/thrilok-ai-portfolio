@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { SKILL_CATEGORIES } from '@/data/portfolio';
 import { SectionHeading } from '@/components/SectionHeading';
+import { SpotlightCard } from '@/components/SpotlightCard';
 
 const categoryIcons: Record<string, typeof Code2> = {
   programming: Code2,
@@ -45,7 +46,7 @@ export function SkillsSection() {
       : SKILL_CATEGORIES.filter((cat) => cat.id === selectedId);
 
   return (
-    <section id="skills" className="relative py-24 lg:py-32 bg-midnight/60 border-t border-slate-900">
+    <section id="skills" className="section-divider relative py-24 lg:py-32 bg-midnight/35">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
           index="03"
@@ -65,12 +66,19 @@ export function SkillsSection() {
             role="tab"
             aria-selected={selectedId === 'all'}
             onClick={() => setSelectedId('all')}
-            className={`rounded-lg px-3.5 py-2 text-xs font-mono transition-colors border ${
+            className={`relative rounded-lg px-3.5 py-2 text-xs font-mono transition-colors border ${
               selectedId === 'all'
-                ? 'border-electric/60 bg-electric/15 text-ink'
-                : 'border-slate-800 bg-surface/60 text-ink-secondary hover:text-ink hover:border-slate-700'
+                ? 'border-electric/60 text-ink'
+                : 'border-slate-800 bg-surface/50 text-ink-secondary hover:text-ink hover:border-slate-700'
             }`}
           >
+            {selectedId === 'all' && (
+              <motion.span
+                layoutId="skillsActiveTab"
+                transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                className="absolute inset-0 -z-10 rounded-lg bg-electric/20"
+              />
+            )}
             All ({SKILL_CATEGORIES.length})
           </button>
           {SKILL_CATEGORIES.map((cat) => (
@@ -80,12 +88,19 @@ export function SkillsSection() {
               role="tab"
               aria-selected={selectedId === cat.id}
               onClick={() => setSelectedId(cat.id)}
-              className={`rounded-lg px-3.5 py-2 text-xs font-mono transition-colors border ${
+              className={`relative rounded-lg px-3.5 py-2 text-xs font-mono transition-colors border ${
                 selectedId === cat.id
-                  ? 'border-electric/60 bg-electric/15 text-ink'
-                  : 'border-slate-800 bg-surface/60 text-ink-secondary hover:text-ink hover:border-slate-700'
+                  ? 'border-electric/60 text-ink'
+                  : 'border-slate-800 bg-surface/50 text-ink-secondary hover:text-ink hover:border-slate-700'
               }`}
             >
+              {selectedId === cat.id && (
+                <motion.span
+                  layoutId="skillsActiveTab"
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 -z-10 rounded-lg bg-electric/20"
+                />
+              )}
               {cat.title}
             </button>
           ))}
@@ -103,31 +118,41 @@ export function SkillsSection() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.4, delay: idx * 0.04 }}
-                className={`group rounded-2xl border border-slate-800/90 bg-surface/60 p-5 transition-all duration-300 ${accentBorders[category.accent]}`}
               >
-                <div
-                  className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border mb-4 transition-transform group-hover:scale-105 ${accentBadge[category.accent]}`}
+                <SpotlightCard
+                  glowColor={
+                    category.accent === 'violet'
+                      ? 'rgba(139, 92, 246, 0.16)'
+                      : category.accent === 'cyan'
+                      ? 'rgba(34, 211, 238, 0.15)'
+                      : 'rgba(59, 130, 246, 0.16)'
+                  }
+                  className={`group h-full rounded-2xl glass-panel p-5 transition-all duration-300 hover:-translate-y-1 ${accentBorders[category.accent]}`}
                 >
-                  <Icon className="w-5 h-5" />
-                </div>
+                  <div
+                    className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border mb-4 transition-transform group-hover:scale-105 ${accentBadge[category.accent]}`}
+                  >
+                    <Icon className="w-5 h-5" />
+                  </div>
 
-                <h3 className="font-display text-base font-semibold text-ink">
-                  {category.title}
-                </h3>
-                <p className="mt-1.5 text-xs text-ink-muted leading-relaxed">
-                  {category.description}
-                </p>
+                  <h3 className="font-display text-base font-semibold text-ink">
+                    {category.title}
+                  </h3>
+                  <p className="mt-1.5 text-xs text-ink-muted leading-relaxed">
+                    {category.description}
+                  </p>
 
-                <ul className="mt-4 flex flex-wrap gap-2">
-                  {category.items.map((item) => (
-                    <li
-                      key={item.name}
-                      className="rounded-md border border-slate-700/60 bg-obsidian/75 px-2.5 py-1 text-xs font-medium text-ink-secondary group-hover:text-ink transition-colors"
-                    >
-                      {item.name}
-                    </li>
-                  ))}
-                </ul>
+                  <ul className="mt-4 flex flex-wrap gap-2">
+                    {category.items.map((item) => (
+                      <li
+                        key={item.name}
+                        className="rounded-md border border-slate-700/60 bg-obsidian/75 px-2.5 py-1 text-xs font-medium text-ink-secondary group-hover:text-ink transition-colors"
+                      >
+                        {item.name}
+                      </li>
+                    ))}
+                  </ul>
+                </SpotlightCard>
               </motion.div>
             );
           })}

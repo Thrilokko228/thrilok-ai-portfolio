@@ -78,32 +78,41 @@ export function HeroSection({ onResumeClick }: HeroSectionProps) {
 
             {/* Primary CTAs */}
             <div className="mt-8 flex flex-wrap items-center gap-3.5">
-              <button
+              <motion.button
                 type="button"
+                whileHover={{ y: -2, scale: 1.015 }}
+                whileTap={{ scale: 0.98 }}
+                transition={{ type: 'spring', stiffness: 400, damping: 24 }}
                 onClick={() => scrollTo('projects')}
-                className="inline-flex items-center gap-2 rounded-xl bg-electric px-5 py-3 text-sm font-semibold text-white shadow-glow-blue hover:bg-electric-bright transition-colors"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-electric to-indigo-500 px-6 py-3 text-sm font-semibold text-white shadow-[0_10px_30px_-8px_rgba(59,130,246,0.65)] hover:shadow-[0_14px_34px_-6px_rgba(99,102,241,0.7)] transition-shadow"
               >
                 View My Work
                 <ArrowDownRight className="w-4 h-4" />
-              </button>
+              </motion.button>
 
-              <button
+              <motion.button
                 type="button"
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.98 }}
+                transition={{ type: 'spring', stiffness: 400, damping: 24 }}
                 onClick={onResumeClick}
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-surface/80 px-5 py-3 text-sm font-semibold text-ink hover:border-electric/60 hover:bg-surface-elevated transition-colors"
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-surface/75 backdrop-blur-md px-5 py-3 text-sm font-semibold text-ink hover:border-electric/60 hover:bg-surface-elevated transition-colors"
               >
                 <Download className="w-4 h-4 text-electric-bright" />
                 Download Resume
-              </button>
+              </motion.button>
 
-              <button
+              <motion.button
                 type="button"
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.98 }}
+                transition={{ type: 'spring', stiffness: 400, damping: 24 }}
                 onClick={() => scrollTo('contact')}
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-700/70 bg-transparent px-5 py-3 text-sm font-semibold text-ink-secondary hover:text-ink hover:border-violet/60 transition-colors"
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-700/60 bg-white/[0.02] px-5 py-3 text-sm font-semibold text-ink-secondary hover:text-ink hover:border-violet/60 transition-colors"
               >
                 <Mail className="w-4 h-4 text-violet-bright" />
                 Contact Me
-              </button>
+              </motion.button>
             </div>
 
             {/* Social profiles + quick metadata */}

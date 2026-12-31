@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import { Download, Menu, X } from 'lucide-react';
 import { NAV_ITEMS, PROFILE } from '@/data/portfolio';
 import { useActiveSection } from '@/hooks/useActiveSection';
@@ -12,7 +12,13 @@ interface NavbarProps {
 
 export function Navbar({ onResumeClick }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { progress, scrolled } = useScrollProgress();
+  const { scrolled } = useScrollProgress();
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 30,
+    restDelta: 0.001,
+  });
   const activeId = useActiveSection(NAV_ITEMS.map((item) => item.id));
 
   useEffect(() => {
@@ -37,14 +43,14 @@ export function Navbar({ onResumeClick }: NavbarProps) {
         scrolled ? 'glass-nav py-3' : 'bg-transparent py-5'
       }`}
     >
-      {/* Scroll progress bar */}
+      {/* Spring-smoothed GPU scroll progress bar */}
       <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-transparent overflow-hidden"
         aria-hidden="true"
       >
-        <div
-          className="h-full bg-gradient-to-r from-electric via-cyan to-violet transition-[width] duration-75"
-          style={{ width: `${progress * 100}%` }}
+        <motion.div
+          className="h-full origin-left bg-gradient-to-r from-electric via-cyan to-violet shadow-[0_0_12px_rgba(59,130,246,0.65)]"
+          style={{ scaleX: smoothProgress }}
         />
       </div>
 

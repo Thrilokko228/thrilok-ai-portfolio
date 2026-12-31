@@ -5,7 +5,7 @@ import { SectionHeading } from '@/components/SectionHeading';
 
 export function ExperienceSection() {
   return (
-    <section id="experience" className="relative py-24 lg:py-32 border-t border-slate-900">
+    <section id="experience" className="section-divider relative py-24 lg:py-32">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
           index="02"
@@ -37,7 +37,7 @@ export function ExperienceSection() {
                   aria-hidden="true"
                 />
 
-                <div className="rounded-2xl border border-slate-800/90 bg-surface/60 p-6 sm:p-7 hover:border-electric/40 transition-colors">
+                <div className="rounded-2xl glass-panel p-6 sm:p-7 transition-all duration-300 hover:-translate-y-0.5 hover:border-electric/45">
                   <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-electric/30 bg-electric/10 px-3 py-1 font-mono text-xs text-electric-bright">
                       <Calendar className="w-3.5 h-3.5" />
